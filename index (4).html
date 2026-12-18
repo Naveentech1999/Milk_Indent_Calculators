@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Milk Indent Calculator</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#172033;--muted:#687386;--line:#e4e9f1;--blue:#2563eb;--blue2:#eff6ff;--green:#15803d;--red:#dc2626;--shadow:0 8px 24px rgba(20,35,60,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,#123b72,#2563eb);color:#fff;padding:25px 20px}
+.wrap{max-width:1150px;margin:auto;padding:0 16px}header h1{margin:0;font-size:clamp(23px,4vw,32px)}header p{margin:5px 0 0;color:#dbeafe}
+main{padding:24px 0 50px}.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#fff;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:650;color:var(--muted)}.tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:var(--shadow);margin-bottom:16px}.card h2,.card h3{margin:0 0 14px}.muted{color:var(--muted)}.formgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+label{display:block;font-size:13px;font-weight:650;color:#465267;margin-bottom:5px}input,select{width:100%;border:1px solid #cfd7e3;border-radius:9px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink);min-width:0}input:focus,select:focus{outline:2px solid #bfdbfe;border-color:var(--blue)}
+button{border:0;border-radius:9px;padding:11px 15px;font:inherit;font-weight:650;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:var(--blue2);color:#1d4ed8}.danger{background:#fef2f2;color:var(--red)}.small{padding:7px 10px;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:#f8fafc}td.num,th.num{text-align:right}.empty{text-align:center;padding:25px;color:var(--muted)}
+.calcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:15px}.brandcard{margin:0}.brandhead{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:11px;margin-bottom:12px}.brandhead h3{margin:0;font-size:19px}.brandcard table{min-width:0}.brandcard th,.brandcard td{padding:8px 5px;font-size:13px}.brandcard input{padding:8px 6px;width:76px;text-align:right}.brandtotal{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;margin-top:10px;font-weight:750}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.metric{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:15px}.metric span{display:block;color:var(--muted);font-size:13px}.metric strong{display:block;font-size:23px;margin-top:4px;font-variant-numeric:tabular-nums}.metric.final{background:#ecfdf5;border-color:#bbf7d0}.metric.final strong{color:var(--green)}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+@media(max-width:760px){.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:15px}}
+@media(max-width:440px){.formgrid{grid-template-columns:1fr}.wrap{padding:0 12px}.metric strong{font-size:20px}}
+@media print{body{background:#fff}.tabs,.no-print,header p{display:none!important}header{background:#fff;color:#111;padding:10px 0}.panel{display:block!important}.card{box-shadow:none;break-inside:avoid}.calcgrid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>🥛 Milk Indent Calculator</h1><p>Create brands and milk types, enter taken/returned litres, and calculate the final amount.</p></div></header>
+<main class="wrap">
+  <nav class="tabs no-print">
+    <button class="tab active" data-tab="products">1. Products & Brands</button>
+    <button class="tab" data-tab="calculation">2. Indent Calculation</button>
+  </nav>
+
+  <section id="products" class="panel active">
+    <div class="card">
+      <h2>Create a product</h2>
+      <form id="productForm">
+        <div class="formgrid">
+          <div><label for="brand">Brand name</label><input id="brand" placeholder="e.g. Amul" required></div>
+          <div><label for="type">Product / milk type</label><input id="type" placeholder="e.g. Toned Milk 500ml" required></div>
+          <div><label for="price">Price per litre (₹)</label><input id="price" type="number" min="0" step="0.01" placeholder="0.00" required></div>
+          <div><label>&nbsp;</label><button class="primary" type="submit" style="width:100%">＋ Add product</button></div>
+        </div>
+      </form>
+      <p class="note">Add as many brands and product types as you need. Set the price for one litre.</p>
+      <div id="editArea" hidden style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)">
+        <h3>Edit product</h3><form id="editForm"><div class="formgrid">
+          <div><label for="editBrand">Brand name</label><input id="editBrand" required></div>
+          <div><label for="editType">Product / milk type</label><input id="editType" required></div>
+          <div><label for="editPrice">Price per litre (₹)</label><input id="editPrice" type="number" min="0" step="0.01" required></div>
+        </div><div class="actions"><button class="primary" type="submit">Save changes</button><button class="secondary" type="button" id="cancelEdit">Cancel</button></div></form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="topline"><h2>Products created</h2><span class="muted" id="productCount">0 products</span></div>
+      <div class="tablewrap"><table><thead><tr><th>Brand</th><th>Product / type</th><th class="num">Price / litre</th><th class="no-print">Action</th></tr></thead><tbody id="productRows"></tbody></table></div>
+      <div id="productEmpty" class="empty">No products yet. Add your first brand and product above.</div>
+    </div>
+  </section>
+
+  <section id="calculation" class="panel">
+    <div class="card">
+      <div class="topline"><div><h2>Today's indent</h2><p class="muted" style="margin:0">Enter taken, returned and extra milk litres for each product.</p></div><div class="no-print actions" style="margin:0"><button class="secondary" id="resetCalc">Clear quantities</button><button class="secondary" id="printBtn">Print indent</button></div></div>
+      <p class="note">Net litres = Taken litres − Return litres + Extra milk litres. Decimals such as 0.5 are supported. Amount = Net litres × price per litre. Commission = Total net litres × ₹5.</p>
+    </div>
+    <div id="brandCards" class="calcgrid"></div>
+    <div id="calcEmpty" class="card empty">Create products in the Products & Brands tab to start calculating.</div>
+    <div class="card">
+      <h2>Overall amount summary</h2>
+      <div class="summary">
+        <div class="metric"><span>Total quantity (net litres)</span><strong id="totalQty">0</strong></div>
+        <div class="metric"><span>Total product amount</span><strong id="grossAmount">₹0.00</strong></div>
+        <div class="metric"><span>Commission (litres × ₹5)</span><strong id="commission">₹0.00</strong></div>
+        <div class="metric final"><span>Final amount after commission</span><strong id="finalAmount">₹0.00</strong></div>
+      </div>
+      <p class="note">Final amount = Total product amount − Commission. Each product amount uses net litres × price per litre.</p>
+    </div>
+  </section>
+</main>
+<script>
+const STORAGE_KEY = 'milkIndentCalculator_v1';
+let products = [], quantities = {};
+const $ = id => document.getElementById(id);
+const money = n => '₹' + Number(n || 0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify({products,quantities,unitMode:'litres'}));}
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
+    products=Array.isArray(d.products)?d.products:[];
+    quantities=d.quantities||{};
+    Object.values(quantities).forEach(q=>{if(q.extra===undefined)q.extra=0;});
+    // Convert earlier box-based entries into litres once, using the old litres-per-box value.
+    if(d.unitMode!=='litres'){
+      products.forEach(p=>{
+        const factor=Number(p.quantity)||1;
+        const q=quantities[p.id];
+        if(q){q.taken=(Number(q.taken)||0)*factor;q.returned=(Number(q.returned)||0)*factor;}
+        delete p.quantity;
+      });
+      save();
+    }
+  }catch(e){products=[];quantities={};}
+}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderProducts(){
+  $('productRows').innerHTML=products.map(p=>`<tr><td>${safe(p.brand)}</td><td>${safe(p.type)}</td><td class="num">${money(p.price)}</td><td class="no-print"><button class="secondary small" onclick="editProduct('${p.id}')">Edit</button> <button class="danger small" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join('');
+  $('productEmpty').style.display=products.length?'none':'block';
+  $('productCount').textContent=products.length+' product'+(products.length===1?'':'s');
+}
+let editingId=null;
+function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;editingId=id;$('editBrand').value=p.brand;$('editType').value=p.type;$('editPrice').value=p.price;$('editArea').hidden=false;$('editBrand').focus();}
+function closeEdit(){editingId=null;$('editArea').hidden=true;$('editForm').reset();}
+function deleteProduct(id){if(!confirm('Delete this product?'))return;products=products.filter(p=>p.id!==id);delete quantities[id];if(editingId===id)closeEdit();save();renderProducts();renderCalculation();}
+function renderCalculation(){
+  const groups={};products.forEach(p=>(groups[p.brand]??=[]).push(p));
+  const brands=Object.keys(groups);
+  $('calcEmpty').style.display=brands.length?'none':'block';
+  $('brandCards').innerHTML=brands.map((brand,index)=>{
+    const rows=groups[brand].map(p=>{
+      const q=quantities[p.id]||{taken:0,returned:0};
+      const net=Math.max(0,(+q.taken||0)-(+q.returned||0)+(+q.extra||0));
+      return `<tr><td>${safe(p.type)}<div class="muted">${money(p.price)} / L</div></td>
+      <td class="num"><input aria-label="Taken litres for ${safe(p.type)}" type="number" min="0" step="0.001" value="${+q.taken||0}" onchange="updateQty('${p.id}','taken',this.value)"></td>
+      <td class="num"><input aria-label="Returned litres for ${safe(p.type)}" type="number" min="0" step="0.001" value="${+q.returned||0}" onchange="updateQty('${p.id}','returned',this.value)"></td>
+      <td class="num"><input aria-label="Extra milk litres for ${safe(p.type)}" type="number" min="0" step="0.001" value="${+q.extra||0}" onchange="updateQty('${p.id}','extra',this.value)"></td>
+      <td class="num">${net.toLocaleString('en-IN',{maximumFractionDigits:3})} L</td><td class="num">${money(net*p.price)}</td></tr>`;
+    }).join('');
+    const litres=groups[brand].reduce((sum,p)=>{const q=quantities[p.id]||{};return sum+Math.max(0,(+q.taken||0)-(+q.returned||0)+(+q.extra||0));},0);
+    const amount=groups[brand].reduce((sum,p)=>{const q=quantities[p.id]||{};return sum+Math.max(0,(+q.taken||0)-(+q.returned||0)+(+q.extra||0))*p.price;},0);
+    return `<article class="card brandcard"><div class="brandhead"><h3>${safe(brand)}</h3><span class="muted">${groups[brand].length} type(s)</span></div>
+      <div class="tablewrap"><table><thead><tr><th>Product / type</th><th class="num">Taken (L)</th><th class="num">Return (L)</th><th class="num">Extra (L)</th><th class="num">Net (L)</th><th class="num">Amount</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="brandtotal"><span>Brand total</span><span>${litres.toLocaleString('en-IN',{maximumFractionDigits:3})} L · ${money(amount)}</span></div></article>`;
+  }).join('');
+  updateSummary();
+}
+function updateQty(id,field,value){const n=Math.max(0,Number(value)||0);quantities[id]=quantities[id]||{taken:0,returned:0,extra:0};quantities[id][field]=n;save();renderCalculation();}
+function updateSummary(){
+  let qty=0,amount=0;
+  products.forEach(p=>{const q=quantities[p.id]||{};const net=Math.max(0,(+q.taken||0)-(+q.returned||0)+(+q.extra||0));qty+=net;amount+=net*p.price;});
+  const commission=qty*5;
+  $('totalQty').textContent=qty.toLocaleString('en-IN',{maximumFractionDigits:3})+' L';
+  $('grossAmount').textContent=money(amount);
+  $('commission').textContent=money(commission);
+  $('finalAmount').textContent=money(amount-commission);
+}
+$('editForm').addEventListener('submit',e=>{
+  e.preventDefault();const p=products.find(x=>x.id===editingId);if(!p)return;
+  const brand=$('editBrand').value.trim(),type=$('editType').value.trim(),price=Number($('editPrice').value);
+  if(!brand||!type||!Number.isFinite(price)||price<0)return;
+  Object.assign(p,{brand,type,price});save();closeEdit();renderProducts();renderCalculation();
+});
+$('cancelEdit').addEventListener('click',closeEdit);
+$('productForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const brand=$('brand').value.trim(),type=$('type').value.trim(),price=Number($('price').value);
+  if(!brand||!type||!Number.isFinite(price)||price<0)return;
+  products.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),brand,type,price});
+  save();renderProducts();renderCalculation();e.target.reset();$('brand').focus();
+});
+$('resetCalc').addEventListener('click',()=>{if(confirm('Clear all taken and returned quantities?')){quantities={};save();renderCalculation();}});
+$('printBtn').addEventListener('click',()=>window.print());
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.tab));
+}));
+load();renderProducts();renderCalculation();
+</script>
+</body>
+</html>
